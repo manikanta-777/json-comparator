@@ -27,6 +27,7 @@ export function compareJson(left, right, options = {}) {
   const compareFields = parseFieldList(options.compareFieldsText);
   const ignoreFields = parseFieldList(options.ignoreFieldsText);
   const arrayObjectMode = Boolean(options.arrayObjectMode);
+  const ignoreLeftMissingRightNull = Boolean(options.ignoreLeftMissingRightNull);
 
   let resolvePrimaryKey = null;
   if (arrayObjectMode) {
@@ -77,9 +78,19 @@ export function compareJson(left, right, options = {}) {
           const hasRight = key in rightVal;
 
           if (hasLeft && !hasRight) {
-            diffs.push({ path: nextPath, leftValue: leftVal[key], rightValue: undefined, type: 'removed' });
+            // Pre-check: ignore if right field is missing and left field is null
+            if (ignoreLeftMissingRightNull && leftVal[key] === null) {
+              // Skip this diff
+            } else {
+              diffs.push({ path: nextPath, leftValue: leftVal[key], rightValue: undefined, type: 'removed' });
+            }
           } else if (!hasLeft && hasRight) {
-            diffs.push({ path: nextPath, leftValue: undefined, rightValue: rightVal[key], type: 'added' });
+            // Pre-check: ignore if left field is missing and right field is null
+            if (ignoreLeftMissingRightNull && rightVal[key] === null) {
+              // Skip this diff
+            } else {
+              diffs.push({ path: nextPath, leftValue: undefined, rightValue: rightVal[key], type: 'added' });
+            }
           } else {
             compare(leftVal[key], rightVal[key], nextPath);
           }

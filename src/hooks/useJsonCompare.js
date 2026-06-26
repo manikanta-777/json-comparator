@@ -16,6 +16,7 @@ export function useJsonCompare() {
   const [primaryKeyRules, setPrimaryKeyRules] = useState(DEFAULT_PRIMARY_KEY_RULES);
   const [compareFields, setCompareFields] = useState('');
   const [ignoreFields, setIgnoreFields] = useState('');
+  const [ignoreLeftMissingRightNull, setIgnoreLeftMissingRightNull] = useState(false);
   const [activeObjectTab, setActiveObjectTab] = useState('all');
 
   const resetResults = () => {
@@ -39,6 +40,7 @@ export function useJsonCompare() {
         arrayObjectMode: compareMode === 'array',
         compareFieldsText: compareFields,
         ignoreFieldsText: ignoreFields,
+        ignoreLeftMissingRightNull,
       };
 
       if (compareMode === 'array') {
@@ -67,6 +69,7 @@ export function useJsonCompare() {
       primaryKeyRules,
       compareFields,
       ignoreFields,
+      ignoreLeftMissingRightNull,
       leftJson,
       rightJson,
       diffs,
@@ -98,6 +101,8 @@ export function useJsonCompare() {
     setPrimaryKeyRules,
     compareFields,
     setCompareFields,
+    ignoreLeftMissingRightNull,
+    setIgnoreLeftMissingRightNull,
     ignoreFields,
     setIgnoreFields,
     activeObjectTab,

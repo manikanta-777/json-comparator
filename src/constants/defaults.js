@@ -31,3 +31,5 @@ export const OBJECT_DIFF_TABS = [
   { key: 'added', label: 'Added' },
   { key: 'removed', label: 'Removed' },
 ];
+
+export const IGNORE_LEFT_MISSING_RIGHT_NULL_DEFAULT = false;

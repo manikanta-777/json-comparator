@@ -10,6 +10,8 @@ export default function CompareControls({
   onCompareFieldsChange,
   ignoreFields,
   onIgnoreFieldsChange,
+  ignoreLeftMissingRightNull,
+  onIgnoreLeftMissingRightNullChange,
 }) {
   const [showSampleRules, setShowSampleRules] = useState(false);
   return (
@@ -111,6 +113,20 @@ export default function CompareControls({
           />
           <p className="helper-text">
             Ignored fields are skipped even when comparing all fields.
+          </p>
+        </div>
+
+        <div className="field-group">
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={ignoreLeftMissingRightNull}
+              onChange={(event) => onIgnoreLeftMissingRightNullChange(event.target.checked)}
+            />
+            <span>Ignore when one field is missing and the other is null</span>
+          </label>
+          <p className="helper-text">
+            When enabled, differences where a field is missing on one side and null on the other will be ignored.
           </p>
         </div>
       </div>

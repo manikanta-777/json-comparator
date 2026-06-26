@@ -25,6 +25,8 @@ export default function App() {
     setCompareFields,
     ignoreFields,
     setIgnoreFields,
+    ignoreLeftMissingRightNull,
+    setIgnoreLeftMissingRightNull,
     activeObjectTab,
     setActiveObjectTab,
     handleCompare,
@@ -48,6 +50,8 @@ export default function App() {
             onCompareFieldsChange={setCompareFields}
             ignoreFields={ignoreFields}
             onIgnoreFieldsChange={setIgnoreFields}
+            ignoreLeftMissingRightNull={ignoreLeftMissingRightNull}
+            onIgnoreLeftMissingRightNullChange={setIgnoreLeftMissingRightNull}
           />
 
           <JsonInputsSection
