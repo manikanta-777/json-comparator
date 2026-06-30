@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import { formatValue } from '../utils/formatValue';
 
 const COLORS = {
   primary: [79, 70, 229],
@@ -7,6 +8,8 @@ const COLORS = {
   textMuted: [100, 116, 139],
   border: [226, 232, 240],
   white: [255, 255, 255],
+  left: [37, 99, 235],
+  right: [5, 150, 105],
 };
 
 const TYPE_COLORS = {
@@ -82,6 +85,85 @@ export function downloadSectionPdf(filteredGroups, sectionType, fileName) {
     y += 18;
   }
 
+  const lineHeight = 13;
+
+  function drawColumns(leftValue, rightValue) {
+    const colGap = 12;
+    const colWidth = (contentWidth - colGap) / 2;
+    const leftX = margin;
+    const rightX = margin + colWidth + colGap;
+
+    doc.setFont('courier', 'normal');
+    doc.setFontSize(8.5);
+    const leftLines = doc.splitTextToSize(leftValue, colWidth - 16);
+    const rightLines = doc.splitTextToSize(rightValue, colWidth - 16);
+    const blockHeight = 28 + Math.max(leftLines.length, rightLines.length) * lineHeight;
+
+    ensureSpace(blockHeight + 4);
+
+    doc.setFillColor(239, 246, 255);
+    doc.roundedRect(leftX, y, colWidth, blockHeight, 4, 4, 'F');
+    doc.setFillColor(236, 253, 245);
+    doc.roundedRect(rightX, y, colWidth, blockHeight, 4, 4, 'F');
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(...COLORS.left);
+    doc.text('LEFT', leftX + 10, y + 14);
+    doc.setTextColor(...COLORS.right);
+    doc.text('RIGHT', rightX + 10, y + 14);
+
+    doc.setFont('courier', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(...COLORS.text);
+    leftLines.forEach((line, i) => doc.text(line, leftX + 10, y + 28 + i * lineHeight));
+    rightLines.forEach((line, i) => doc.text(line, rightX + 10, y + 28 + i * lineHeight));
+
+    y += blockHeight + 10;
+    doc.setFont('helvetica', 'normal');
+  }
+
+  function drawDiffEntry(title, type, note, columnPairs) {
+    const colors = TYPE_COLORS[type] || TYPE_COLORS.changed;
+    ensureSpace(30);
+
+    doc.setFillColor(...colors.header);
+    doc.roundedRect(margin, y, contentWidth, 22, 4, 4, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(...COLORS.white);
+    doc.text(title, margin + 10, y + 14);
+    doc.setFontSize(7);
+    doc.text(type.toUpperCase(), margin + contentWidth - 10, y + 14, { align: 'right' });
+    y += 30;
+
+    if (note) {
+      ensureSpace(lineHeight);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(...colors.text);
+      doc.text(note, margin, y);
+      y += lineHeight + 4;
+    }
+
+    columnPairs.forEach((pair) => {
+      if (pair.label) {
+        ensureSpace(16);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.setTextColor(...COLORS.textMuted);
+        doc.text(pair.label, margin, y);
+        y += 14;
+      }
+      drawColumns(pair.left, pair.right);
+    });
+
+    doc.setDrawColor(...COLORS.border);
+    doc.setLineWidth(0.5);
+    doc.line(margin, y, margin + contentWidth, y);
+    y += 14;
+  }
+
   // Start building PDF
   drawHeaderBanner();
 
@@ -104,56 +186,28 @@ export function downloadSectionPdf(filteredGroups, sectionType, fileName) {
   drawSectionTitle('Objects');
 
   filteredGroups.forEach((group, index) => {
-    ensureSpace(40);
+    const columnPairs = [];
+    let note = '';
 
-    const typeColor = TYPE_COLORS[group.type] || TYPE_COLORS.changed;
-    doc.setFillColor(...typeColor.header);
-    doc.roundedRect(margin, y, contentWidth, 22, 4, 4, 'F');
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.5);
-    doc.setTextColor(...COLORS.white);
-    doc.text(`${index + 1}. ${group.keyField} = ${group.keyValue}`, margin + 10, y + 14);
-    doc.setFontSize(7);
-    doc.text(group.type.toUpperCase(), margin + contentWidth - 10, y + 14, { align: 'right' });
-    y += 30;
-
-    // Object status
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(...COLORS.textMuted);
-
-    if (group.type === 'added') {
-      doc.text('Status: Object added in right JSON', margin + 10, y);
+    if (group.type === 'unchanged') {
+      note = 'No differences found for this object.';
+    } else if (group.type === 'added') {
+      note = 'Object was added in the right array.';
+      columnPairs.push({ left: '«missing»', right: formatValue(group.rightItem) });
     } else if (group.type === 'removed') {
-      doc.text('Status: Object removed from right JSON', margin + 10, y);
-    } else if (group.type === 'unchanged') {
-      doc.text('Status: No differences found', margin + 10, y);
+      note = 'Object was removed from the right array.';
+      columnPairs.push({ left: formatValue(group.leftItem), right: '«missing»' });
     } else if (group.type === 'changed') {
-      const diffCount = group.diffs ? group.diffs.length : 0;
-      doc.text(`Status: ${diffCount} field(s) changed`, margin + 10, y);
-      y += 12;
-
-      // Show first few diffs
-      if (group.diffs && group.diffs.length > 0) {
-        const maxDiffsToShow = 3;
-        for (let i = 0; i < Math.min(maxDiffsToShow, group.diffs.length); i += 1) {
-          ensureSpace(12);
-          const diff = group.diffs[i];
-          doc.setTextColor(...COLORS.textMuted);
-          doc.setFontSize(7.5);
-          doc.text(`  • ${diff.type}: ${diff.path.join('.')}`, margin + 15, y);
-          y += 10;
-        }
-        if (group.diffs.length > maxDiffsToShow) {
-          ensureSpace(12);
-          doc.text(`  ... and ${group.diffs.length - maxDiffsToShow} more`, margin + 15, y);
-          y += 10;
-        }
-      }
+      group.diffs?.forEach((diff) => {
+        columnPairs.push({
+          label: `Path: ${diff.path.join('.') || 'root'}`,
+          left: formatValue(diff.leftValue),
+          right: formatValue(diff.rightValue),
+        });
+      });
     }
 
-    y += 10;
+    drawDiffEntry(`${index + 1}. ${group.keyField} = ${group.keyValue}`, group.type, note, columnPairs);
   });
 
   addPageFooter();

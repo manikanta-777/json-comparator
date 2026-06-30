@@ -3,7 +3,7 @@ if datatype == "solution" then keyMarketplaceId
 default id`;
 
 export const PRIMARY_KEY_RULES_PLACEHOLDER =
-  'if tileType == "dataset" then id\nif datatype == "solution" then keyMarketplaceId\ndefault id';
+  'default _id';
 
 export const SAMPLE_PRIMARY_KEY_RULES = [
   {
