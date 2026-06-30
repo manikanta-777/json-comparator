@@ -3,6 +3,7 @@ import './App.css';
 import CompareActions from './components/compare/CompareActions';
 import CompareControls from './components/compare/CompareControls';
 import DiffResultsSection from './components/compare/DiffResultsSection';
+import FieldComparatorRules from './components/compare/FieldComparatorRules';
 import JsonInputsSection from './components/compare/JsonInputsSection';
 import StatusMessage from './components/common/StatusMessage';
 import AppHeader from './components/layout/AppHeader';
@@ -14,6 +15,10 @@ export default function App() {
     setLeftJson,
     rightJson,
     setRightJson,
+    leftObjectName,
+    setLeftObjectName,
+    rightObjectName,
+    setRightObjectName,
     diffs,
     groupedDiffs,
     error,
@@ -27,8 +32,11 @@ export default function App() {
     setIgnoreFields,
     ignoreLeftMissingRightNull,
     setIgnoreLeftMissingRightNull,
+    fieldComparatorRules,
+    setFieldComparatorRules,
     activeObjectTab,
     setActiveObjectTab,
+    comparisonSettings,
     handleCompare,
     handleDownloadReport,
     handleSwap,
@@ -54,11 +62,20 @@ export default function App() {
             onIgnoreLeftMissingRightNullChange={setIgnoreLeftMissingRightNull}
           />
 
+          <FieldComparatorRules
+            rules={fieldComparatorRules}
+            onRulesChange={setFieldComparatorRules}
+          />
+
           <JsonInputsSection
             leftJson={leftJson}
             rightJson={rightJson}
+            leftObjectName={leftObjectName}
+            rightObjectName={rightObjectName}
             onLeftJsonChange={setLeftJson}
             onRightJsonChange={setRightJson}
+            onLeftObjectNameChange={setLeftObjectName}
+            onRightObjectNameChange={setRightObjectName}
             onSwap={handleSwap}
           />
 
@@ -77,6 +94,7 @@ export default function App() {
             error={error}
             activeObjectTab={activeObjectTab}
             onTabChange={setActiveObjectTab}
+            comparisonSettings={comparisonSettings}
           />
         </main>
 

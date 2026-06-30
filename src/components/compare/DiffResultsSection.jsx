@@ -9,7 +9,11 @@ export default function DiffResultsSection({
   error,
   activeObjectTab,
   onTabChange,
+  comparisonSettings,
 }) {
+  const leftLabel = comparisonSettings.leftObjectName;
+  const rightLabel = comparisonSettings.rightObjectName;
+
   if (compareMode === 'array') {
     if (groupedDiffs) {
       return (
@@ -17,6 +21,7 @@ export default function DiffResultsSection({
           groupedDiffs={groupedDiffs}
           activeObjectTab={activeObjectTab}
           onTabChange={onTabChange}
+          comparisonSettings={comparisonSettings}
         />
       );
     }
@@ -29,7 +34,13 @@ export default function DiffResultsSection({
   }
 
   if (diffs.length > 0) {
-    return <SingleObjectDiffResults diffs={diffs} />;
+    return (
+      <SingleObjectDiffResults
+        diffs={diffs}
+        leftLabel={leftLabel}
+        rightLabel={rightLabel}
+      />
+    );
   }
 
   if (!error) {
