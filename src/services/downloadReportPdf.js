@@ -99,8 +99,19 @@ export function downloadReportPdf(report, fileName) {
     ];
 
     const labelWidth = 118;
-    const rowHeight = 22;
-    const boxHeight = rows.length * rowHeight + 16;
+    const baseRowHeight = 22;
+    const extraLineHeight = 13;
+    const valueFontSize = 9;
+    const valueMaxWidth = contentWidth - labelWidth - 24;
+
+    doc.setFontSize(valueFontSize);
+    const rowMeta = rows.map(([label, value]) => {
+      const valueLines = doc.splitTextToSize(String(value), valueMaxWidth);
+      const rowHeight = baseRowHeight + (valueLines.length - 1) * extraLineHeight;
+      return { label, value: String(value), valueLines, rowHeight };
+    });
+
+    const boxHeight = rowMeta.reduce((sum, r) => sum + r.rowHeight, 0) + 16;
     ensureSpace(boxHeight + 8);
 
     doc.setFillColor(248, 250, 252);
@@ -109,16 +120,15 @@ export function downloadReportPdf(report, fileName) {
     doc.roundedRect(margin, y, contentWidth, boxHeight, 6, 6, 'FD');
 
     let rowY = y + 20;
-    rows.forEach(([label, value]) => {
+    rowMeta.forEach(({ label, valueLines, rowHeight }) => {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9);
       doc.setTextColor(...COLORS.textMuted);
       doc.text(label, margin + 12, rowY);
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(...COLORS.text);
-      const valueLines = doc.splitTextToSize(String(value), contentWidth - labelWidth - 24);
       doc.text(valueLines, margin + labelWidth, rowY);
-      rowY += rowHeight + (valueLines.length - 1) * 11;
+      rowY += rowHeight;
     });
 
     y += boxHeight + 20;

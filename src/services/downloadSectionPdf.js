@@ -140,7 +140,7 @@ export function downloadSectionPdf(filteredGroups, sectionType, fileName) {
         for (let i = 0; i < Math.min(maxDiffsToShow, group.diffs.length); i += 1) {
           ensureSpace(12);
           const diff = group.diffs[i];
-          doc.setTextColor(COLORS.textMuted);
+          doc.setTextColor(...COLORS.textMuted);
           doc.setFontSize(7.5);
           doc.text(`  • ${diff.type}: ${diff.path.join('.')}`, margin + 15, y);
           y += 10;

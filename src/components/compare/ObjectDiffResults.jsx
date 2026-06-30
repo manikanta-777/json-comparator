@@ -24,7 +24,7 @@ export default function ObjectDiffResults({ groupedDiffs, activeObjectTab, onTab
             {filteredGroups.length} of {groupedDiffs.length} objects shown
           </p>
         </div>
-        {filteredGroups.length > 0 && (
+        {activeObjectTab !== 'all' && filteredGroups.length > 0 && (
           <button
             type="button"
             className="section-download-btn"

@@ -19,17 +19,19 @@ export default function ObjectDiffAccordion({ group }) {
           <code>{group.keyField}={group.keyValue}</code>
         </span>
         <DiffBadge type={group.type} />
-        <button
-          type="button"
-          className="accordion-download-btn"
-          onClick={(e) => {
-            e.preventDefault();
-            handleDownloadObjectDiff();
-          }}
-          title="Download this object difference as PDF"
-        >
-          ⬇
-        </button>
+        {group.type !== 'unchanged' && (
+          <button
+            type="button"
+            className="accordion-download-btn"
+            onClick={(e) => {
+              e.preventDefault();
+              handleDownloadObjectDiff();
+            }}
+            title="Download this object difference as PDF"
+          >
+            ⬇
+          </button>
+        )}
       </summary>
       <div className="accordion-body">
         <div className="object-side-by-side">
