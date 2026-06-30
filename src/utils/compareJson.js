@@ -1,3 +1,4 @@
+import { areFieldValuesEqual, buildFieldComparatorRegistry } from './fieldComparators';
 import { parsePrimaryKeyRules } from './primaryKeyRules';
 import {
   getNestedFieldValue,
@@ -28,6 +29,7 @@ export function compareJson(left, right, options = {}) {
   const ignoreFields = parseFieldList(options.ignoreFieldsText);
   const arrayObjectMode = Boolean(options.arrayObjectMode);
   const ignoreLeftMissingRightNull = Boolean(options.ignoreLeftMissingRightNull);
+  const fieldComparatorRegistry = buildFieldComparatorRegistry(options.fieldComparatorRules || []);
 
   let resolvePrimaryKey = null;
   if (arrayObjectMode) {
@@ -53,6 +55,7 @@ export function compareJson(left, right, options = {}) {
       const pathString = normalizePath(currentPath);
       if (isIgnoredPath(pathString, ignoreFields)) return;
       if (!shouldComparePath(pathString, compareFields)) return;
+      if (areFieldValuesEqual(pathString, leftVal, rightVal, fieldComparatorRegistry)) return;
       if (leftVal === rightVal) return;
 
       const leftType = typeOf(leftVal);

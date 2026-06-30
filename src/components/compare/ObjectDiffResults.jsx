@@ -4,15 +4,22 @@ import { downloadSectionPdf } from '../../services/downloadSectionPdf';
 import ObjectDiffAccordion from './ObjectDiffAccordion';
 import ObjectDiffTabs from './ObjectDiffTabs';
 
-export default function ObjectDiffResults({ groupedDiffs, activeObjectTab, onTabChange }) {
+export default function ObjectDiffResults({
+  groupedDiffs,
+  activeObjectTab,
+  onTabChange,
+  comparisonSettings,
+}) {
   const filteredGroups = groupedDiffs.filter(
     (group) => activeObjectTab === 'all' || group.type === activeObjectTab
   );
   const stats = computeObjectStats(groupedDiffs);
+  const leftLabel = comparisonSettings.leftObjectName;
+  const rightLabel = comparisonSettings.rightObjectName;
 
   const handleDownloadSection = () => {
     const fileName = `section-${activeObjectTab}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.pdf`;
-    downloadSectionPdf(filteredGroups, activeObjectTab, fileName);
+    downloadSectionPdf(filteredGroups, activeObjectTab, fileName, comparisonSettings);
   };
 
   return (
@@ -41,7 +48,13 @@ export default function ObjectDiffResults({ groupedDiffs, activeObjectTab, onTab
         <div className="accordion-list">
           {filteredGroups.length > 0 ? (
             filteredGroups.map((group) => (
-              <ObjectDiffAccordion key={`${group.keyField}-${group.keyValue}`} group={group} />
+              <ObjectDiffAccordion
+                key={`${group.keyField}-${group.keyValue}`}
+                group={group}
+                leftLabel={leftLabel}
+                rightLabel={rightLabel}
+                comparisonSettings={comparisonSettings}
+              />
             ))
           ) : (
             <p className="empty-filter-message">No objects match the selected filter.</p>

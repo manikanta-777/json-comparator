@@ -1,8 +1,12 @@
 export default function JsonInputsSection({
   leftJson,
   rightJson,
+  leftObjectName,
+  rightObjectName,
   onLeftJsonChange,
   onRightJsonChange,
+  onLeftObjectNameChange,
+  onRightObjectNameChange,
   onSwap,
 }) {
   return (
@@ -10,7 +14,16 @@ export default function JsonInputsSection({
       <div className="panel pane pane-left">
         <div className="pane-header pane-header-left">
           <span className="pane-dot" aria-hidden="true" />
-          <label htmlFor="leftJson" className="pane-label">Left JSON</label>
+          <label htmlFor="leftObjectName" className="pane-label pane-label-sr">Object name</label>
+          <input
+            id="leftObjectName"
+            className="pane-name-input"
+            value={leftObjectName}
+            onChange={(event) => onLeftObjectNameChange(event.target.value)}
+            placeholder="Left"
+            aria-label="Left object name"
+          />
+          <span className="pane-label-suffix">JSON</span>
         </div>
         <textarea
           id="leftJson"
@@ -40,7 +53,16 @@ export default function JsonInputsSection({
       <div className="panel pane pane-right">
         <div className="pane-header pane-header-right">
           <span className="pane-dot" aria-hidden="true" />
-          <label htmlFor="rightJson" className="pane-label">Right JSON</label>
+          <label htmlFor="rightObjectName" className="pane-label pane-label-sr">Object name</label>
+          <input
+            id="rightObjectName"
+            className="pane-name-input"
+            value={rightObjectName}
+            onChange={(event) => onRightObjectNameChange(event.target.value)}
+            placeholder="Right"
+            aria-label="Right object name"
+          />
+          <span className="pane-label-suffix">JSON</span>
         </div>
         <textarea
           id="rightJson"
