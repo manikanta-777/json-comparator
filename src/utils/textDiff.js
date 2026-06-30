@@ -4,7 +4,7 @@ function pushSegment(segments, text, equal) {
   if (!text) return;
   const last = segments[segments.length - 1];
   if (last && last.equal === equal) {
-    last.text += text;
+    last.text = text + last.text;
   } else {
     segments.push({ text, equal });
   }
@@ -60,6 +60,13 @@ export function toDisplayString(value) {
 }
 
 export function getTextDiffSegments(leftValue, rightValue) {
+  if (leftValue === undefined || rightValue === undefined) {
+    return {
+      leftSegments: [{ text: toDisplayString(leftValue), equal: true }],
+      rightSegments: [{ text: toDisplayString(rightValue), equal: true }],
+    };
+  }
+
   const left = toDisplayString(leftValue);
   const right = toDisplayString(rightValue);
 
@@ -67,13 +74,6 @@ export function getTextDiffSegments(leftValue, rightValue) {
     return {
       leftSegments: [{ text: left, equal: true }],
       rightSegments: [{ text: right, equal: true }],
-    };
-  }
-
-  if (!left || !right) {
-    return {
-      leftSegments: [{ text: left, equal: false }],
-      rightSegments: [{ text: right, equal: false }],
     };
   }
 

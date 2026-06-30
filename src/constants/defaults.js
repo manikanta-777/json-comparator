@@ -1,9 +1,7 @@
-export const DEFAULT_PRIMARY_KEY_RULES = `if tileType == "dataset" then id
-if datatype == "solution" then keyMarketplaceId
-default id`;
+export const DEFAULT_PRIMARY_KEY_RULES = `default _id`;
 
 export const PRIMARY_KEY_RULES_PLACEHOLDER =
-  'default _id';
+  'default id';
 
 export const SAMPLE_PRIMARY_KEY_RULES = [
   {
